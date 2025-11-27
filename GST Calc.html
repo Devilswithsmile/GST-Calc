@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hindustan Corporation 18% GST Calculator</title>
+    <style>
+        /* CSS for the Calculator Design */
+        :root {
+            --hc-blue: #00BFFF; /* A bright, professional blue */
+            --hc-grey: #696969; /* Dark grey for text */
+            --hc-light-grey: #f4f4f4;
+            --hc-dark: #333;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: var(--hc-light-grey);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .calculator-container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .logo {
+            /* Placeholder for the Dark Logo.png */
+            /* In a real deployment, you would replace this with an <img> tag */
+            width: 100px; 
+            height: 100px;
+            margin-bottom: 15px;
+            background: url('Dark Logo.png') no-repeat center center; /* Replace with your actual path */
+            background-size: contain;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        h2 {
+            color: var(--hc-dark);
+            margin-top: 0;
+            margin-bottom: 25px;
+            border-bottom: 2px solid var(--hc-blue);
+            padding-bottom: 10px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            color: var(--hc-grey);
+            margin-bottom: 5px;
+        }
+
+        #amount {
+            width: 100%;
+            padding: 12px;
+            font-size: 1.2em;
+            border: 2px solid var(--hc-light-grey);
+            border-radius: 6px;
+            box-sizing: border-box;
+            text-align: right;
+            transition: border-color 0.3s;
+        }
+
+        #amount:focus {
+            border-color: var(--hc-blue);
+            outline: none;
+        }
+
+        .rate-info {
+            font-size: 0.9em;
+            color: var(--hc-blue);
+            margin-top: 5px;
+            font-weight: bold;
+        }
+
+        .buttons-group {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            gap: 10px;
+        }
+
+        button {
+            flex-grow: 1;
+            padding: 12px 10px;
+            font-size: 1em;
+            font-weight: bold;
+            color: white;
+            background-color: var(--hc-blue);
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        button:hover {
+            background-color: #00A3CC;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .results {
+            border-top: 1px solid var(--hc-light-grey);
+            padding-top: 20px;
+            text-align: left;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .result-item.total {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: var(--hc-blue);
+            padding-top: 10px;
+            border-top: 2px dashed var(--hc-light-grey);
+        }
+
+        .result-label {
+            color: var(--hc-dark);
+        }
+
+        .result-value {
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calculator-container">
+        <div class="logo"></div>
+
+        <h2>18% GST Calculator</h2>
+
+        <div class="input-group">
+            <label for="amount">Enter Amount (₹)</label>
+            <input type="number" id="amount" placeholder="e.g., 10000" min="0">
+            <div class="rate-info">Fixed GST Rate: 18%</div>
+        </div>
+
+        <div class="buttons-group">
+            <button onclick="calculateGST('add')">+ ADD 18% GST</button>
+            <button onclick="calculateGST('remove')">- REMOVE 18% GST</button>
+        </div>
+
+        <div class="results">
+            <div class="result-item">
+                <span class="result-label">Base Price (Excl. GST):</span>
+                <span class="result-value" id="basePrice">₹0.00</span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">GST Amount (18%):</span>
+                <span class="result-value" id="gstAmount">₹0.00</span>
+            </div>
+            <div class="result-item total">
+                <span class="result-label">Total (Incl. GST):</span>
+                <span class="result-value" id="totalAmount">₹0.00</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // JavaScript for the Calculator Logic
+        function calculateGST(operation) {
+            const inputAmount = parseFloat(document.getElementById('amount').value);
+            const rate = 0.18; // 18% GST Rate
+            let basePrice, gstAmount, totalAmount;
+
+            if (isNaN(inputAmount) || inputAmount < 0) {
+                alert("Please enter a valid amount.");
+                document.getElementById('amount').focus();
+                return;
+            }
+
+            if (operation === 'add') {
+                // Input is Base Price (Excl. GST)
+                basePrice = inputAmount;
+                gstAmount = basePrice * rate;
+                totalAmount = basePrice + gstAmount;
+            } else if (operation === 'remove') {
+                // Input is Total Price (Incl. GST)
+                totalAmount = inputAmount;
+                basePrice = totalAmount / (1 + rate);
+                gstAmount = totalAmount - basePrice;
+            }
+
+            // Function to format the number as Indian Rupees
+            const formatter = new Intl.NumberFormat('en-IN', {
+                style: 'currency',
+                currency: 'INR',
+                minimumFractionDigits: 2,
+            });
+
+            // Update the results display
+            document.getElementById('basePrice').textContent = formatter.format(basePrice);
+            document.getElementById('gstAmount').textContent = formatter.format(gstAmount);
+            document.getElementById('totalAmount').textContent = formatter.format(totalAmount);
+        }
+    </script>
+</body>
+</html>
